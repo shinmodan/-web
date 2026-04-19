@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<title>素材計算ツール</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;800&family=DotGothic16&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===== THEME VARIABLES ===== */
+
+/* Dark / Cyber */
+[data-theme="dark"]{
+--bg:#0a0e17;
+--surface:#111827;
+--surface2:#1a2332;
+--border:#2a3a4e;
+--accent:#00e5ff;
+--accent2:#7c4dff;
+--text:#e0e6ed;
+--text2:#7a8ba3;
+--danger:#ff4757;
+--success:#00e676;
+--radius:6px;
+--font:'Noto Sans JP',sans-serif;
+--font-head:'Orbitron',sans-serif;
+--head-size:28px;
+--head-weight:900;
+--head-letter:3px;
+--head-color:transparent;
+--head-bg:linear-gradient(135deg,var(--accent),var(--accent2));
+--head-clip:text;
+--head-shadow:none;
+--tab-bg:transparent;
+--tab-active-bg:transparent;
+--tab-border-style:bottom;
+--tab-radius:0;
+--li-radius:6px;
+--li-border-left:none;
+--btn-bg:linear-gradient(135deg,var(--accent),var(--accent2));
+--btn-color:#fff;
+--btn-border:none;
+--btn-shadow:0 4px 15px rgba(0,229,255,0.2);
+--scanline:none;
+--body-bg2:
+radial-gradient(ellipse at 20% 50%, rgba(0,229,255,0.04) 0%, transparent 50%),
+radial-gradient(ellipse at 80% 20%, rgba(124,77,255,0.04) 0%, transparent 50%);
+--result-header-bg:var(--surface2);
+--result-header-border:var(--accent2);
+--del-label:"削除";
+--register-label:"レシピ登録";
+--calc-label:"まとめて計算";
+--add-label:"追加";
+--tab1:"素材";
+--tab2:"レシピ";
+--tab3:"計算";
+--tab4:"共有";
+}
+
+/* Clean / Modern */
+[data-theme="clean"]{
+--bg:#f7f5f0;
+--surface:#fff;
+--surface2:#f0ece4;
+--border:#e8e4dc;
+--accent:#d45d2c;
+--accent2:#2c6ed4;
+--text:#2a2520;
+--text2:#8a8078;
+--danger:#c93c3c;
+--success:#2a8a5a;
+--radius:12px;
+--font:'Noto Sans JP','Outfit',sans-serif;
+--font-head:'Outfit',sans-serif;
+--head-size:32px;
+--head-weight:800;
+--head-letter:-1px;
+--head-color:var(--text);
+--head-bg:none;
+--head-clip:unset;
+--head-shadow:none;
+--tab-bg:var(--border);
+--tab-active-bg:var(--surface);
+--tab-border-style:pill;
+--tab-radius:9px;
+--li-radius:10px;
+--li-border-left:none;
+--btn-bg:var(--accent);
+--btn-color:#fff;
+--btn-border:none;
+--btn-shadow:none;
+--scanline:none;
+--body-bg2:none;
+--result-header-bg:var(--bg);
+--result-header-border:var(--border);
+--del-label:"✕";
+--register-label:"レシピ登録";
+--calc-label:"まとめて計算";
+--add-label:"追加";
+--tab1:"素材";
+--tab2:"レシピ";
+--tab3:"計算";
+--tab4:"共有";
+}
+
+/* RPG */
+[data-theme="rpg"]{
+--bg:#1a1a2e;
+--surface:#16213e;
+--surface2:#0f3460;
+--border:#e94560;
+--accent:#e94560;
+--accent2:#ffc947;
+--text:#eee;
+--text2:#8892a4;
+--danger:#e94560;
+--success:#53d769;
+--radius:2px;
+--font:'DotGothic16','Noto Sans JP',monospace;
+--font-head:'DotGothic16',monospace;
+--head-size:24px;
+--head-weight:400;
+--head-letter:4px;
+--head-color:var(--accent2);
+--head-bg:none;
+--head-clip:unset;
+--head-shadow:2px 2px 0px rgba(0,0,0,0.5);
+--tab-bg:var(--bg);
+--tab-active-bg:var(--surface);
+--tab-border-style:rpg;
+--tab-radius:4px;
+--li-radius:0;
+--li-border-left:3px solid var(--surface2);
+--btn-bg:linear-gradient(180deg,var(--accent),#c03050);
+--btn-color:#fff;
+--btn-border:2px solid #ff6b81;
+--btn-shadow:none;
+--scanline:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);
+--body-bg2:none;
+--result-header-bg:rgba(233,69,96,0.1);
+--result-header-border:var(--accent);
+--del-label:"すてる";
+--register-label:"とうろく";
+--calc-label:"けいさんする";
+--add-label:"ついか";
+--tab1:"そざい";
+--tab2:"レシピ";
+--tab3:"けいさん";
+--tab4:"きょうゆう";
+}
+
+/* ===== BASE STYLES ===== */
+
+body{
+font-family:var(--font);
+background:var(--bg);
+color:var(--text);
+min-height:100vh;
+transition:background .4s,color .4s;
+overflow-x:hidden;
+}
+
+body::before{
+content:'';position:fixed;top:0;left:0;right:0;bottom:0;
+background:var(--body-bg2);
+pointer-events:none;z-index:0;
+}
+
+body::after{
+content:'';position:fixed;top:0;left:0;right:0;bottom:0;
+background:var(--scanline);
+pointer-events:none;z-index:998;
+}
+
+.container{
+max-width:700px;
+margin:0 auto;
+padding:40px 24px 120px;
+position:relative;z-index:1;
+}
+
+/* Header */
+h1{
+font-family:var(--font-head);
+font-size:var(--head-size);
+font-weight:var(--head-weight);
+letter-spacing:var(--head-letter);
+color:var(--head-color);
+background:var(--head-bg);
+-webkit-background-clip:var(--head-clip);
+-webkit-text-fill-color:var(--head-color);
+text-shadow:var(--head-shadow);
+margin-bottom:8px;
+text-align:center;
+transition:all .4s;
+}
+
+[data-theme="dark"] h1{
+-webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+text-align:center;font-size:12px;color:var(--text2);
+letter-spacing:2px;margin-bottom:28px;
+}
+
+.reset-btn{
+display:block;margin:0 auto 24px;
+background:none;border:1px solid var(--border);color:var(--text2);
+font-family:inherit;font-size:11px;padding:4px 14px;cursor:pointer;
+border-radius:var(--radius);transition:all .2s;
+}
+.reset-btn:hover{border-color:var(--danger);color:var(--danger)}
+
+/* Tabs */
+.tabs{
+display:flex;gap:0;margin-bottom:24px;
+}
+
+[data-theme="clean"] .tabs{
+background:var(--tab-bg);border-radius:var(--radius);padding:4px;gap:4px;
+}
+
+.tab{
+flex:1;text-align:center;
+padding:12px 8px;
+cursor:pointer;font-size:13px;font-weight:700;
+color:var(--text2);
+transition:all .25s;user-select:none;
+letter-spacing:1px;
+border:none;background:transparent;
+}
+
+[data-theme="dark"] .tab{
+border-bottom:2px solid transparent;margin-bottom:-2px;
+}
+[data-theme="dark"] .tab.active{
+color:var(--accent);border-bottom-color:var(--accent);
+text-shadow:0 0 20px rgba(0,229,255,0.3);
+}
+[data-theme="dark"] .tabs{border-bottom:2px solid var(--border)}
+
+[data-theme="clean"] .tab{border-radius:var(--tab-radius)}
+[data-theme="clean"] .tab.active{
+background:var(--tab-active-bg);color:var(--text);
+box-shadow:0 1px 4px rgba(0,0,0,0.08);
+}
+
+[data-theme="rpg"] .tab{
+background:var(--bg);
+border:2px solid var(--accent);border-bottom:none;
+border-radius:4px 4px 0 0;margin-right:-2px;
+}
+[data-theme="rpg"] .tab:last-child{margin-right:0}
+[data-theme="rpg"] .tab.active{
+background:var(--surface);color:var(--accent2);z-index:1;
+text-shadow:0 0 8px rgba(255,201,71,0.4);
+}
+[data-theme="rpg"] .tabs{margin-bottom:0}
+
+[data-theme="rpg"] .panel-wrap{
+border:2px solid var(--accent);border-top:none;
+background:var(--surface);border-radius:0 0 4px 4px;
+padding:24px;box-shadow:0 4px 20px rgba(0,0,0,0.3);
+}
+
+.tab:hover{color:var(--text)}
+
+/* Panel wrapper */
+.panel-wrap{
+padding:0;
+}
+
+[data-theme="dark"] .panel-wrap,
+[data-theme="clean"] .panel-wrap{
+border:none;background:none;padding:0;box-shadow:none;
+}
+
+/* Content */
+.content{display:none;animation:fadeIn .3s ease}
+.show{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+h2{
+font-family:var(--font-head);
+font-size:16px;font-weight:700;
+color:var(--accent);margin-bottom:20px;
+display:flex;align-items:center;gap:10px;
+letter-spacing:2px;
+}
+
+[data-theme="dark"] h2::before{
+content:'';display:block;width:4px;height:20px;
+background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:2px;
+}
+[data-theme="rpg"] h2{color:var(--accent2)}
+[data-theme="rpg"] h2::before{content:'▶ ';font-size:10px;color:var(--accent)}
+[data-theme="clean"] h2{color:var(--text);font-size:20px;font-weight:800}
+
+h3{
+font-size:12px;font-weight:700;color:var(--text2);
+margin:24px 0 12px;letter-spacing:1px;text-transform:uppercase;
+}
+
+[data-theme="rpg"] h3{color:var(--accent)}
+
+/* Forms */
+.form-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.form-row label{font-size:13px;color:var(--text2);min-width:50px}
+
+input,select{
+background:var(--surface);
+border:2px solid var(--border);
+color:var(--text);
+padding:10px 14px;border-radius:var(--radius);
+font-size:14px;font-family:inherit;outline:none;
+transition:border-color .2s,box-shadow .2s;
+}
+
+[data-theme="rpg"] input,[data-theme="rpg"] select{
+background:var(--bg);border-color:var(--surface2);
+}
+
+input:focus,select:focus{
+border-color:var(--accent);
+box-shadow:0 0 0 3px rgba(0,229,255,0.08);
+}
+
+[data-theme="clean"] input:focus,[data-theme="clean"] select:focus{
+box-shadow:none;
+}
+
+select{cursor:pointer}
+select option{background:var(--surface);color:var(--text)}
+[data-theme="rpg"] select option{background:var(--bg)}
+input[type=number]{width:70px;text-align:center}
+
+/* Image upload input style */
+input[type=file]{
+padding:6px 10px;font-size:12px;cursor:pointer;flex:1;min-width:0;
+}
+
+/* Item icon in lists */
+.item-icon{
+width:24px;height:24px;border-radius:3px;
+object-fit:cover;vertical-align:middle;
+margin-right:6px;flex-shrink:0;
+}
+.item-icon-placeholder{
+display:inline-block;width:24px;height:24px;
+background:var(--surface2);border-radius:3px;
+margin-right:6px;flex-shrink:0;
+}
+
+/* Buttons */
+button{font-family:inherit;cursor:pointer}
+
+.btn{
+background:var(--btn-bg);
+color:var(--btn-color);
+border:var(--btn-border);
+padding:10px 22px;border-radius:var(--radius);
+font-size:14px;font-weight:700;letter-spacing:0.5px;
+transition:all .2s;
+box-shadow:var(--btn-shadow);
+}
+
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.btn:active{transform:translateY(0)}
+
+[data-theme="rpg"] .btn{
+border:2px solid #ff6b81;
+border-bottom-color:#8b1a2b;border-right-color:#8b1a2b;
+text-shadow:1px 1px 0 rgba(0,0,0,0.3);
+}
+[data-theme="rpg"] .btn:active{
+border-top-color:#8b1a2b;border-left-color:#8b1a2b;
+border-bottom-color:#ff6b81;border-right-color:#ff6b81;
+}
+
+.btn-sm{
+background:var(--surface2);border:1px solid var(--border);
+color:var(--text);padding:8px 16px;border-radius:var(--radius);
+font-size:13px;box-shadow:none;
+}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent)}
+
+.btn-del{
+background:none;border:1px solid var(--border);
+color:var(--text2);padding:4px 10px;border-radius:var(--radius);
+font-size:11px;margin-left:4px;transition:all .2s;
+}
+.btn-del:hover{border-color:var(--danger);color:var(--danger)}
+
+/* Edit button */
+.btn-edit{
+background:none;border:1px solid var(--border);
+color:var(--text2);padding:4px 10px;border-radius:var(--radius);
+font-size:11px;margin-left:4px;transition:all .2s;
+}
+.btn-edit:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Cancel button */
+.btn-cancel{
+background:none;border:1px solid var(--border);
+color:var(--text2);padding:10px 18px;border-radius:var(--radius);
+font-size:14px;font-weight:700;transition:all .2s;margin-left:8px;
+}
+.btn-cancel:hover{border-color:var(--danger);color:var(--danger)}
+
+[data-theme="clean"] .btn-del{border:none;font-size:16px;padding:0 4px}
+[data-theme="rpg"] .btn-del{border:none;font-size:12px}
+[data-theme="clean"] .btn-edit{border:none;font-size:12px}
+[data-theme="rpg"] .btn-edit{border:none;font-size:12px}
+
+/* Edit mode banner */
+.edit-banner{
+background:rgba(0,229,255,0.08);
+border:1px solid var(--accent);
+border-radius:var(--radius);
+padding:8px 14px;margin-bottom:14px;
+font-size:12px;color:var(--accent);
+display:none;
+}
+.edit-banner.show{display:block}
+[data-theme="rpg"] .edit-banner{color:var(--accent2);border-color:var(--accent2);background:rgba(255,201,71,0.06)}
+[data-theme="clean"] .edit-banner{color:var(--accent);border-color:var(--accent)}
+
+/* Lists */
+ul{list-style:none;padding:0}
+
+li{
+background:var(--surface);
+border:1px solid var(--border);
+border-left:var(--li-border-left);
+border-radius:var(--li-radius);
+padding:10px 14px;margin-bottom:6px;
+display:flex;align-items:center;justify-content:space-between;
+font-size:14px;transition:all .15s;
+}
+
+[data-theme="dark"] li{border-left:1px solid var(--border)}
+[data-theme="clean"] li{border:2px solid var(--border)}
+
+li:hover{border-color:var(--accent)}
+[data-theme="rpg"] li:hover{border-left-color:var(--accent2);background:rgba(255,201,71,0.05)}
+[data-theme="rpg"] li{background:rgba(0,0,0,0.2);border-color:rgba(255,255,255,0.06)}
+
+.result-header{
+background:var(--result-header-bg)!important;
+border-color:var(--result-header-border)!important;
+font-size:13px;font-weight:700;letter-spacing:1px;
+color:var(--accent);
+}
+
+[data-theme="rpg"] .result-header{color:var(--accent2)}
+[data-theme="clean"] .result-header{border:2px dashed var(--border)!important}
+
+.qty{font-weight:700;color:var(--accent)}
+.qty-final{color:var(--success)}
+[data-theme="rpg"] .qty{color:var(--accent2);text-shadow:0 0 6px rgba(255,201,71,0.3)}
+[data-theme="rpg"] .qty-final{text-shadow:0 0 6px rgba(83,215,105,0.3)}
+[data-theme="clean"] .qty{
+background:rgba(212,93,44,0.1);padding:2px 8px;border-radius:6px;
+}
+[data-theme="clean"] .qty-final{
+background:rgba(42,138,90,0.1);color:var(--success);
+}
+
+/* li left part flex */
+.li-left{display:flex;align-items:center;flex:1;min-width:0}
+.li-left span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-right{display:flex;align-items:center;gap:4px;flex-shrink:0;margin-left:8px}
+
+/* ===== SHARE / PRESET STYLES ===== */
+.share-section{
+margin-bottom:28px;
+}
+.share-section h3{
+margin-top:0;
+}
+
+.share-textarea{
+width:100%;
+min-height:80px;
+resize:vertical;
+background:var(--surface);
+border:2px solid var(--border);
+color:var(--text);
+padding:10px 14px;
+border-radius:var(--radius);
+font-size:12px;
+font-family:monospace;
+outline:none;
+transition:border-color .2s;
+word-break:break-all;
+}
+.share-textarea:focus{
+border-color:var(--accent);
+}
+[data-theme="rpg"] .share-textarea{
+background:var(--bg);
+border-color:var(--surface2);
+}
+
+.share-row{
+display:flex;
+align-items:center;
+gap:10px;
+flex-wrap:wrap;
+margin-top:10px;
+}
+
+.share-copy-feedback{
+font-size:12px;
+color:var(--success);
+display:none;
+}
+.share-copy-feedback.show{
+display:inline;
+}
+
+.share-error{
+font-size:12px;
+color:var(--danger);
+margin-top:6px;
+display:none;
+}
+.share-error.show{
+display:block;
+}
+
+.share-success{
+font-size:12px;
+color:var(--success);
+margin-top:6px;
+display:none;
+}
+.share-success.show{
+display:block;
+}
+
+.share-mode-row{
+display:flex;
+align-items:center;
+gap:14px;
+margin-bottom:10px;
+flex-wrap:wrap;
+}
+.share-mode-row label{
+display:flex;
+align-items:center;
+gap:6px;
+font-size:13px;
+color:var(--text2);
+cursor:pointer;
+}
+.share-mode-row input[type=radio]{
+width:auto;
+padding:0;
+border:none;
+background:none;
+cursor:pointer;
+accent-color:var(--accent);
+}
+
+/* ===== THEME SWITCHER ===== */
+.theme-drawer{
+position:fixed;bottom:0;left:0;right:0;z-index:1000;
+transition:transform .35s cubic-bezier(.4,0,.2,1);
+transform:translateY(calc(100% - 44px));
+}
+
+.theme-drawer.open{
+transform:translateY(0);
+}
+
+.theme-handle{
+width:160px;margin:0 auto;
+background:var(--surface);
+border:2px solid var(--border);
+border-bottom:none;
+border-radius:12px 12px 0 0;
+padding:10px 20px;
+text-align:center;
+cursor:pointer;
+font-size:13px;font-weight:700;
+color:var(--text2);
+letter-spacing:1px;
+transition:all .3s;
+user-select:none;
+}
+
+.theme-handle:hover{color:var(--accent)}
+
+.theme-handle .arrow{
+display:inline-block;
+transition:transform .35s;
+margin-right:6px;
+font-size:10px;
+}
+
+.theme-drawer.open .arrow{
+transform:rotate(180deg);
+}
+
+.theme-panel{
+background:var(--surface);
+border-top:2px solid var(--border);
+padding:20px 24px 28px;
+display:flex;
+justify-content:center;
+gap:12px;
+flex-wrap:wrap;
+}
+
+.theme-card{
+flex:0 0 180px;
+background:var(--bg);
+border:2px solid var(--border);
+border-radius:10px;
+padding:16px;
+cursor:pointer;
+transition:all .25s;
+text-align:center;
+position:relative;
+overflow:hidden;
+}
+
+.theme-card:hover{
+transform:translateY(-2px);
+border-color:var(--accent);
+box-shadow:0 6px 20px rgba(0,0,0,0.2);
+}
+
+.theme-card.active-theme{
+border-color:var(--accent);
+box-shadow:0 0 0 3px rgba(0,229,255,0.15);
+}
+
+.theme-card.active-theme::after{
+content:'✓';
+position:absolute;top:8px;right:10px;
+font-size:14px;font-weight:bold;
+color:var(--accent);
+}
+
+.theme-preview{
+height:48px;
+border-radius:6px;
+margin-bottom:10px;
+position:relative;
+overflow:hidden;
+}
+
+.theme-card[data-t="dark"] .theme-preview{
+background:linear-gradient(135deg,#0a0e17 0%,#111827 50%,#1a2332 100%);
+}
+.theme-card[data-t="dark"] .theme-preview::after{
+content:'';position:absolute;top:12px;left:12px;
+width:40px;height:6px;border-radius:3px;
+background:linear-gradient(90deg,#00e5ff,#7c4dff);
+}
+
+.theme-card[data-t="clean"] .theme-preview{
+background:linear-gradient(135deg,#f7f5f0 0%,#fff 50%,#e8e4dc 100%);
+}
+.theme-card[data-t="clean"] .theme-preview::after{
+content:'';position:absolute;top:12px;left:12px;
+width:40px;height:6px;border-radius:3px;
+background:#d45d2c;
+}
+
+.theme-card[data-t="rpg"] .theme-preview{
+background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
+}
+.theme-card[data-t="rpg"] .theme-preview::after{
+content:'';position:absolute;top:12px;left:12px;
+width:40px;height:6px;border-radius:0;
+background:#e94560;
+}
+
+.theme-name{
+font-size:14px;font-weight:700;color:var(--text);
+}
+.theme-desc{
+font-size:11px;color:var(--text2);margin-top:2px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1 id="mainTitle">CRAFT CALC</h1>
+<p class="subtitle">Material Calculator</p>
+
+<button class="reset-btn" onclick="if(confirm('データを全部消してリセットしますか？')){localStorage.clear();location.reload()}">データリセット</button>
+
+<div class="tabs">
+<span class="tab active" id="tab1" onclick="showTab('itemTab',this)">素材</span>
+<span class="tab" id="tab2" onclick="showTab('recipeTab',this)">レシピ</span>
+<span class="tab" id="tab3" onclick="showTab('calcTab',this)">計算</span>
+<span class="tab" id="tab4" onclick="showTab('shareTab',this)">共有</span>
+</div>
+
+<div class="panel-wrap">
+
+<!-- ===== 素材タブ ===== -->
+<div id="itemTab" class="content show">
+<h2>素材登録</h2>
+<div class="form-row">
+<input id="item" placeholder="素材名を入力...">
+<label for="itemImage" style="font-size:13px;color:var(--text2);min-width:40px">画像</label>
+<input type="file" id="itemImage" accept="image/*">
+<button class="btn" id="addBtn" onclick="addItem()">追加</button>
+</div>
+<ul id="itemList"></ul>
+</div>
+
+<!-- ===== レシピタブ ===== -->
+<div id="recipeTab" class="content">
+<h2>レシピ登録</h2>
+<div class="edit-banner" id="editBanner">編集モード中: <strong id="editBannerName"></strong></div>
+<div class="form-row">
+<label>作るもの</label>
+<select id="result"></select>
+<label>完成数</label>
+<input id="output" type="number" value="1">
+</div>
+<div class="form-row">
+<label>素材</label>
+<select id="material"></select>
+<label>個数</label>
+<input id="count" type="number" value="1">
+<button class="btn-sm" onclick="addMaterial()">＋</button>
+</div>
+<h3>素材一覧</h3>
+<ul id="tempList"></ul>
+<div style="display:flex;align-items:center">
+  <button class="btn" id="registerBtn" onclick="saveRecipe()">レシピ登録</button>
+  <button class="btn-cancel" id="cancelEditBtn" onclick="cancelEdit()" style="display:none">キャンセル</button>
+</div>
+<h3>登録済みレシピ</h3>
+<ul id="recipeList"></ul>
+</div>
+
+<!-- ===== 計算タブ ===== -->
+<div id="calcTab" class="content">
+<h2>計算</h2>
+<div class="form-row">
+<select id="calcItem"></select>
+<input id="calcCount" type="number" value="1">
+<button class="btn-sm" onclick="addCalcItem()">＋</button>
+</div>
+<h3>計算リスト</h3>
+<ul id="calcList"></ul>
+<button class="btn" id="calcBtn" onclick="calculate()">まとめて計算</button>
+<h3>結果</h3>
+<ul id="resultList"></ul>
+</div>
+
+<!-- ===== 共有タブ ===== -->
+<div id="shareTab" class="content">
+<h2 id="shareTitle">共有</h2>
+
+<!-- エクスポート -->
+<div class="share-section">
+  <h3 id="exportHeading">書き出し</h3>
+  <p style="font-size:13px;color:var(--text2);margin-bottom:12px" id="exportDesc">現在の素材・レシピデータを文字列に変換します。</p>
+  <button class="btn" id="exportBtn" onclick="doExport()">書き出し</button>
+  <div id="exportArea" style="margin-top:14px;display:none">
+    <textarea class="share-textarea" id="exportText" readonly></textarea>
+    <div class="share-row">
+      <button class="btn-sm" id="copyBtn" onclick="doCopy()">コピー</button>
+      <span class="share-copy-feedback" id="copyFeedback">コピーしました！</span>
+    </div>
+  </div>
+</div>
+
+<!-- インポート -->
+<div class="share-section">
+  <h3 id="importHeading">読み込み</h3>
+  <p style="font-size:13px;color:var(--text2);margin-bottom:12px" id="importDesc">書き出した文字列を貼り付けてデータを復元します。</p>
+  <div class="share-mode-row">
+    <label id="overwriteLabel"><input type="radio" name="importMode" value="overwrite" checked> 上書き</label>
+    <label id="mergeLabel"><input type="radio" name="importMode" value="merge"> 追加</label>
+  </div>
+  <textarea class="share-textarea" id="importText" placeholder="ここに文字列を貼り付け..."></textarea>
+  <div class="share-row">
+    <button class="btn" id="importBtn" onclick="doImport()">読み込み</button>
+  </div>
+  <div class="share-error" id="importError"></div>
+  <div class="share-success" id="importSuccess"></div>
+</div>
+
+</div><!-- /shareTab -->
+
+</div>
+</div>
+
+<!-- Theme Switcher Drawer -->
+<div class="theme-drawer" id="themeDrawer">
+<div class="theme-handle" onclick="toggleDrawer()">
+<span class="arrow">▲</span> テーマ
+</div>
+<div class="theme-panel">
+<div class="theme-card active-theme" data-t="dark" onclick="setTheme('dark')">
+<div class="theme-preview"></div>
+<div class="theme-name">ダーク</div>
+<div class="theme-desc">サイバー / ネオン</div>
+</div>
+<div class="theme-card" data-t="clean" onclick="setTheme('clean')">
+<div class="theme-preview"></div>
+<div class="theme-name">クリーン</div>
+<div class="theme-desc">白ベース / モダン</div>
+</div>
+<div class="theme-card" data-t="rpg" onclick="setTheme('rpg')">
+<div class="theme-preview"></div>
+<div class="theme-name">RPG</div>
+<div class="theme-desc">ドット文字 / ゲーム風</div>
+</div>
+</div>
+</div>
+
+<script>
+// ===== データ構造 =====
+// items: [{name, image}]  image = base64 string or null
+// recipes: {itemName: {output, materials:[{material,count}]}}
+
+var PRESET_PREFIX = 'CRAFT:'
+
+var items = JSON.parse(localStorage.getItem("items")) || []
+// 旧形式（文字列配列）との互換対応
+if (items.length > 0 && typeof items[0] === "string") {
+  items = items.map(function(n){ return {name: n, image: null} })
+  localStorage.setItem("items", JSON.stringify(items))
+}
+
+var recipes = JSON.parse(localStorage.getItem("recipes")) || {}
+var temp = [], calcItems = []
+
+// 編集中のレシピ名（null = 新規モード）
+var editingRecipe = null
+
+// ===== テーマラベル =====
+var themeLabels = {
+  dark:  {
+    title:"CRAFT CALC", tab1:"素材", tab2:"レシピ", tab3:"計算", tab4:"共有",
+    del:"削除", reg:"レシピ登録", calc:"まとめて計算", add:"追加",
+    edit:"編集", update:"更新", cancel:"キャンセル",
+    shareTitle:"共有",
+    exportHeading:"書き出し", exportDesc:"現在の素材・レシピデータを文字列に変換します。",
+    exportBtn:"書き出し", copyBtn:"コピー", copyFeedback:"コピーしました！",
+    importHeading:"読み込み", importDesc:"書き出した文字列を貼り付けてデータを復元します。",
+    importBtn:"読み込み", overwriteLabel:"上書き", mergeLabel:"追加"
+  },
+  clean: {
+    title:"素材計算ツール", tab1:"素材", tab2:"レシピ", tab3:"計算", tab4:"共有",
+    del:"✕", reg:"レシピ登録", calc:"まとめて計算", add:"追加",
+    edit:"編集", update:"更新", cancel:"キャンセル",
+    shareTitle:"共有",
+    exportHeading:"書き出し", exportDesc:"現在の素材・レシピデータを文字列に変換します。",
+    exportBtn:"書き出し", copyBtn:"コピー", copyFeedback:"コピーしました！",
+    importHeading:"読み込み", importDesc:"書き出した文字列を貼り付けてデータを復元します。",
+    importBtn:"読み込み", overwriteLabel:"上書き", mergeLabel:"追加"
+  },
+  rpg: {
+    title:"⚔ そざいけいさん ⚔", tab1:"そざい", tab2:"レシピ", tab3:"けいさん", tab4:"きょうゆう",
+    del:"すてる", reg:"とうろく", calc:"けいさんする", add:"ついか",
+    edit:"へんしゅう", update:"こうしん", cancel:"やめる",
+    shareTitle:"きょうゆう",
+    exportHeading:"かきだし", exportDesc:"そざい・レシピのデータをもじれつにへんかんします。",
+    exportBtn:"かきだす", copyBtn:"コピー", copyFeedback:"コピーしました！",
+    importHeading:"よみこみ", importDesc:"もじれつをはりつけてデータをふっきゅうします。",
+    importBtn:"よみこむ", overwriteLabel:"うわがき", mergeLabel:"ついか"
+  }
+}
+
+var currentTheme = localStorage.getItem("theme") || "dark"
+
+// ===== テーマ切り替え =====
+function setTheme(t) {
+  currentTheme = t
+  document.documentElement.setAttribute("data-theme", t)
+  localStorage.setItem("theme", t)
+
+  var l = themeLabels[t]
+  document.getElementById("mainTitle").textContent = l.title
+  document.getElementById("tab1").textContent = l.tab1
+  document.getElementById("tab2").textContent = l.tab2
+  document.getElementById("tab3").textContent = l.tab3
+  document.getElementById("tab4").textContent = l.tab4
+  document.getElementById("addBtn").textContent = l.add
+  document.getElementById("registerBtn").textContent = editingRecipe ? l.update : l.reg
+  document.getElementById("calcBtn").textContent = l.calc
+  document.getElementById("cancelEditBtn").textContent = l.cancel
+
+  // 共有タブのラベル更新
+  document.getElementById("shareTitle").textContent = l.shareTitle
+  document.getElementById("exportHeading").textContent = l.exportHeading
+  document.getElementById("exportDesc").textContent = l.exportDesc
+  document.getElementById("exportBtn").textContent = l.exportBtn
+  document.getElementById("copyBtn").textContent = l.copyBtn
+  document.getElementById("copyFeedback").textContent = l.copyFeedback
+  document.getElementById("importHeading").textContent = l.importHeading
+  document.getElementById("importDesc").textContent = l.importDesc
+  document.getElementById("importBtn").textContent = l.importBtn
+
+  // radio ラベルのテキスト更新（選択状態を保持）
+  var curMode = (document.querySelector('input[name=importMode]:checked') || {}).value || "overwrite"
+  var ovLabel = document.getElementById("overwriteLabel")
+  var mgLabel = document.getElementById("mergeLabel")
+  var ovRadio = document.createElement("input")
+  ovRadio.type = "radio"; ovRadio.name = "importMode"; ovRadio.value = "overwrite"
+  if (curMode !== "merge") ovRadio.checked = true
+  ovLabel.innerHTML = ""
+  ovLabel.appendChild(ovRadio)
+  ovLabel.appendChild(document.createTextNode(" " + l.overwriteLabel))
+  var mgRadio = document.createElement("input")
+  mgRadio.type = "radio"; mgRadio.name = "importMode"; mgRadio.value = "merge"
+  if (curMode === "merge") mgRadio.checked = true
+  mgLabel.innerHTML = ""
+  mgLabel.appendChild(mgRadio)
+  mgLabel.appendChild(document.createTextNode(" " + l.mergeLabel))
+
+  document.querySelectorAll(".theme-card").forEach(function(c) {
+    c.classList.toggle("active-theme", c.dataset.t === t)
+  })
+
+  display()
+}
+
+function toggleDrawer() {
+  document.getElementById("themeDrawer").classList.toggle("open")
+}
+
+document.addEventListener("click", function(e) {
+  var drawer = document.getElementById("themeDrawer")
+  if (drawer.classList.contains("open") && !drawer.contains(e.target)) {
+    drawer.classList.remove("open")
+  }
+})
+
+// ===== タブ切り替え =====
+function showTab(id, e) {
+  document.querySelectorAll(".content").forEach(function(c){ c.classList.remove("show") })
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active") })
+  document.getElementById(id).classList.add("show")
+  e.classList.add("active")
+}
+
+// ===== Canvas圧縮ヘルパー =====
+// 画像を48x48にリサイズしてWebP(またはJPEG)でbase64化する
+function compressImage(src, callback) {
+  var img = new Image()
+  img.onload = function() {
+    var canvas = document.createElement("canvas")
+    var SIZE = 48
+    canvas.width = SIZE
+    canvas.height = SIZE
+    var ctx = canvas.getContext("2d")
+    // センタークロップ（アスペクト比維持）
+    var sw = img.width, sh = img.height
+    var scale = Math.max(SIZE / sw, SIZE / sh)
+    var dw = sw * scale, dh = sh * scale
+    var ox = (SIZE - dw) / 2, oy = (SIZE - dh) / 2
+    ctx.drawImage(img, ox, oy, dw, dh)
+    // WebP → JPEG フォールバック
+    var webp = canvas.toDataURL("image/webp", 0.6)
+    if (webp.indexOf("data:image/webp") === 0) {
+      callback(webp)
+    } else {
+      callback(canvas.toDataURL("image/jpeg", 0.6))
+    }
+  }
+  img.onerror = function() { callback(src) }
+  img.src = src
+}
+
+// ===== 既存画像の移行処理（ページ読み込み時1回のみ） =====
+function migrateImages(done) {
+  if (localStorage.getItem("images_migrated") === "1" || items.length === 0) {
+    done(); return
+  }
+  var needsMigration = items.filter(function(it) {
+    // base64が長い（48x48圧縮後より明らかに大きい）ものを対象
+    return it.image && it.image.length > 4000
+  })
+  if (needsMigration.length === 0) {
+    localStorage.setItem("images_migrated", "1")
+    done(); return
+  }
+  var remaining = needsMigration.length
+  needsMigration.forEach(function(it) {
+    compressImage(it.image, function(compressed) {
+      it.image = compressed
+      remaining--
+      if (remaining === 0) {
+        localStorage.setItem("items", JSON.stringify(items))
+        localStorage.setItem("images_migrated", "1")
+        done()
+      }
+    })
+  })
+}
+
+// ===== 画像ヘルパー =====
+function getItemImage(name) {
+  var it = items.find(function(i){ return i.name === name })
+  return it ? it.image : null
+}
+
+function makeIcon(name) {
+  var img = getItemImage(name)
+  if (img) {
+    var el = document.createElement("img")
+    el.src = img
+    el.className = "item-icon"
+    el.alt = name
+    return el
+  } else {
+    var el = document.createElement("span")
+    el.className = "item-icon-placeholder"
+    return el
+  }
+}
+
+// ===== ラベルヘルパー =====
+function getDelLabel()  { return themeLabels[currentTheme].del }
+function getEditLabel() { return themeLabels[currentTheme].edit }
+
+// ===== アイテム登録 =====
+function addItem() {
+  var name = document.getElementById("item").value.trim()
+  if (!name) return
+  var fileInput = document.getElementById("itemImage")
+  var file = fileInput.files[0]
+  if (file) {
+    var reader = new FileReader()
+    reader.onload = function(ev) {
+      compressImage(ev.target.result, function(compressed) {
+        items.push({name: name, image: compressed})
+        localStorage.setItem("items", JSON.stringify(items))
+        document.getElementById("item").value = ""
+        fileInput.value = ""
+        display()
+      })
+    }
+    reader.readAsDataURL(file)
+  } else {
+    items.push({name: name, image: null})
+    localStorage.setItem("items", JSON.stringify(items))
+    document.getElementById("item").value = ""
+    fileInput.value = ""
+    display()
+  }
+}
+
+// ===== 素材追加（tempリスト） =====
+function addMaterial() {
+  var material = document.getElementById("material").value
+  var count = Number(document.getElementById("count").value)
+  if (!material) return
+  temp.push({material: material, count: count})
+  displayTemp()
+}
+
+// ===== レシピ保存（新規 or 更新） =====
+function saveRecipe() {
+  if (!temp.length) { alert("素材追加してください"); return }
+  var result = document.getElementById("result").value
+  if (!result) { alert("作るアイテムを選択してください"); return }
+  var output = Number(document.getElementById("output").value)
+
+  // 編集モードで名前が変わった場合は旧キーを削除
+  if (editingRecipe && editingRecipe !== result) {
+    delete recipes[editingRecipe]
+  }
+
+  recipes[result] = {output: output, materials: temp.slice()}
+  localStorage.setItem("recipes", JSON.stringify(recipes))
+  temp = []
+  cancelEdit()
+}
+
+// ===== レシピ編集モード開始 =====
+function startEdit(name) {
+  var r = recipes[name]
+  if (!r) return
+  editingRecipe = name
+
+  var resultSel = document.getElementById("result")
+  resultSel.value = name
+  document.getElementById("output").value = r.output
+  temp = r.materials.map(function(m){ return {material: m.material, count: m.count} })
+  displayTemp()
+
+  var l = themeLabels[currentTheme]
+  document.getElementById("registerBtn").textContent = l.update
+  document.getElementById("cancelEditBtn").style.display = "inline-block"
+  document.getElementById("editBanner").classList.add("show")
+  document.getElementById("editBannerName").textContent = name
+
+  showTab("recipeTab", document.getElementById("tab2"))
+  window.scrollTo({top: 0, behavior: "smooth"})
+}
+
+// ===== 編集キャンセル =====
+function cancelEdit() {
+  editingRecipe = null
+  temp = []
+  displayTemp()
+  var l = themeLabels[currentTheme]
+  document.getElementById("registerBtn").textContent = l.reg
+  document.getElementById("cancelEditBtn").style.display = "none"
+  document.getElementById("editBanner").classList.remove("show")
+  var resultSel = document.getElementById("result")
+  if (resultSel.options.length > 0) resultSel.selectedIndex = 0
+  document.getElementById("output").value = 1
+  display()
+}
+
+// ===== 全体表示更新 =====
+function display() {
+  displayItems()
+  updateSelect()
+  displayRecipe()
+}
+
+function displayItems() {
+  var list = document.getElementById("itemList")
+  list.innerHTML = ""
+  items.forEach(function(it, i) {
+    var li = document.createElement("li")
+
+    var left = document.createElement("div")
+    left.className = "li-left"
+    left.appendChild(makeIcon(it.name))
+    var sp = document.createElement("span")
+    sp.textContent = it.name
+    left.appendChild(sp)
+
+    var right = document.createElement("div")
+    right.className = "li-right"
+    var btn = document.createElement("button")
+    btn.className = "btn-del"
+    btn.textContent = getDelLabel()
+    btn.onclick = (function(idx){ return function(){
+      items.splice(idx, 1)
+      localStorage.setItem("items", JSON.stringify(items))
+      display()
+    }})(i)
+    right.appendChild(btn)
+
+    li.appendChild(left)
+    li.appendChild(right)
+    list.appendChild(li)
+  })
+}
+
+function updateSelect() {
+  ["result", "material", "calcItem"].forEach(function(id) {
+    var s = document.getElementById(id)
+    var prev = s.value
+    s.innerHTML = ""
+    items.forEach(function(it){ s.appendChild(new Option(it.name, it.name)) })
+    if (prev && Array.prototype.some.call(s.options, function(o){ return o.value === prev })) s.value = prev
+  })
+  // 編集中のレシピ名をセレクトに反映
+  if (editingRecipe) {
+    var resultSel = document.getElementById("result")
+    if (Array.prototype.some.call(resultSel.options, function(o){ return o.value === editingRecipe })) {
+      resultSel.value = editingRecipe
+    }
+  }
+}
+
+function displayTemp() {
+  var list = document.getElementById("tempList")
+  list.innerHTML = ""
+  temp.forEach(function(m, i) {
+    var li = document.createElement("li")
+
+    var left = document.createElement("div")
+    left.className = "li-left"
+    left.appendChild(makeIcon(m.material))
+    var sp = document.createElement("span")
+    sp.textContent = m.material + " × " + m.count
+    left.appendChild(sp)
+
+    var right = document.createElement("div")
+    right.className = "li-right"
+    var btn = document.createElement("button")
+    btn.className = "btn-del"
+    btn.textContent = getDelLabel()
+    btn.onclick = (function(idx){ return function(){ temp.splice(idx, 1); displayTemp() }})(i)
+    right.appendChild(btn)
+
+    li.appendChild(left)
+    li.appendChild(right)
+    list.appendChild(li)
+  })
+}
+
+function displayRecipe() {
+  var list = document.getElementById("recipeList")
+  list.innerHTML = ""
+  for (var name in recipes) {
+    var r = recipes[name]
+    if (!r || !r.materials) continue
+
+    var li = document.createElement("li")
+
+    var left = document.createElement("div")
+    left.className = "li-left"
+    left.appendChild(makeIcon(name))
+    var sp = document.createElement("span")
+    sp.textContent = name + " ×" + r.output + " ← " + r.materials.map(function(m){ return m.material + " ×" + m.count }).join(", ")
+    left.appendChild(sp)
+
+    var right = document.createElement("div")
+    right.className = "li-right"
+
+    // 編集ボタン
+    var editBtn = document.createElement("button")
+    editBtn.className = "btn-edit"
+    editBtn.textContent = getEditLabel()
+    editBtn.onclick = (function(n){ return function(){ startEdit(n) }})(name)
+    right.appendChild(editBtn)
+
+    // 削除ボタン
+    var delBtn = document.createElement("button")
+    delBtn.className = "btn-del"
+    delBtn.textContent = getDelLabel()
+    delBtn.onclick = (function(n){ return function(){
+      delete recipes[n]
+      localStorage.setItem("recipes", JSON.stringify(recipes))
+      displayRecipe()
+    }})(name)
+    right.appendChild(delBtn)
+
+    li.appendChild(left)
+    li.appendChild(right)
+    list.appendChild(li)
+  }
+}
+
+// ===== 計算 =====
+function addCalcItem() {
+  var name = document.getElementById("calcItem").value
+  var count = Number(document.getElementById("calcCount").value)
+  if (!name) return
+  calcItems.push({name: name, count: count})
+  displayCalcItems()
+}
+
+function displayCalcItems() {
+  var list = document.getElementById("calcList")
+  list.innerHTML = ""
+  calcItems.forEach(function(c, i) {
+    var li = document.createElement("li")
+
+    var left = document.createElement("div")
+    left.className = "li-left"
+    left.appendChild(makeIcon(c.name))
+    var sp = document.createElement("span")
+    sp.textContent = c.name + " × " + c.count
+    left.appendChild(sp)
+
+    var right = document.createElement("div")
+    right.className = "li-right"
+    var btn = document.createElement("button")
+    btn.className = "btn-del"
+    btn.textContent = getDelLabel()
+    btn.onclick = (function(idx){ return function(){ calcItems.splice(idx, 1); displayCalcItems() }})(i)
+    right.appendChild(btn)
+
+    li.appendChild(left)
+    li.appendChild(right)
+    list.appendChild(li)
+  })
+}
+
+function calculate() {
+  if (!calcItems.length) { alert("計算するアイテムを追加してください"); return }
+  var direct = {}, totals = {}
+
+  function calc(n, a) {
+    if (!recipes[n]) { totals[n] = (totals[n] || 0) + a; return }
+    var r = recipes[n], mul = a / r.output
+    r.materials.forEach(function(m){ calc(m.material, mul * m.count) })
+  }
+
+  function directCalc(n, a) {
+    if (recipes[n]) {
+      var r = recipes[n], mul = a / r.output
+      r.materials.forEach(function(m){ direct[m.material] = (direct[m.material] || 0) + mul * m.count })
+    }
+  }
+
+  calcItems.forEach(function(c){ directCalc(c.name, c.count); calc(c.name, c.count) })
+
+  var list = document.getElementById("resultList")
+  list.innerHTML = ""
+  var dK = Object.keys(direct), tK = Object.keys(totals)
+
+  if (!dK.length && !tK.length) {
+    var li = document.createElement("li")
+    li.textContent = "レシピが見つかりません"
+    li.style.color = "var(--text2)"
+    list.appendChild(li)
+    return
+  }
+
+  if (dK.length) {
+    var h = document.createElement("li")
+    h.className = "result-header"
+    h.textContent = "▼ 直接素材"
+    list.appendChild(h)
+    dK.forEach(function(r) {
+      var li = document.createElement("li")
+      var left = document.createElement("div")
+      left.className = "li-left"
+      left.appendChild(makeIcon(r))
+      var sp = document.createElement("span")
+      sp.textContent = r
+      left.appendChild(sp)
+      var qty = document.createElement("span")
+      qty.className = "qty"
+      qty.textContent = "× " + Math.ceil(direct[r])
+      li.appendChild(left)
+      li.appendChild(qty)
+      list.appendChild(li)
+    })
+  }
+
+  if (tK.length) {
+    var h2 = document.createElement("li")
+    h2.className = "result-header"
+    h2.textContent = "▼ 最終素材（全展開）"
+    list.appendChild(h2)
+    tK.forEach(function(r) {
+      var li = document.createElement("li")
+      var left = document.createElement("div")
+      left.className = "li-left"
+      left.appendChild(makeIcon(r))
+      var sp = document.createElement("span")
+      sp.textContent = r
+      left.appendChild(sp)
+      var qty = document.createElement("span")
+      qty.className = "qty qty-final"
+      qty.textContent = "× " + Math.ceil(totals[r])
+      li.appendChild(left)
+      li.appendChild(qty)
+      list.appendChild(li)
+    })
+  }
+}
+
+// ===== エクスポート =====
+function doExport() {
+  var payload = {items: items, recipes: recipes}
+  var json = JSON.stringify(payload)
+  // UTF-8 対応 Base64 エンコード
+  var b64 = btoa(unescape(encodeURIComponent(json)))
+  var exportStr = PRESET_PREFIX + b64
+
+  var area = document.getElementById("exportArea")
+  var ta = document.getElementById("exportText")
+  ta.value = exportStr
+  area.style.display = "block"
+  ta.select()
+}
+
+// ===== コピー =====
+function doCopy() {
+  var ta = document.getElementById("exportText")
+  var feedback = document.getElementById("copyFeedback")
+  if (!ta.value) return
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(function() {
+      showCopyFeedback(feedback)
+    }).catch(function() {
+      fallbackCopy(ta, feedback)
+    })
+  } else {
+    fallbackCopy(ta, feedback)
+  }
+}
+
+function fallbackCopy(ta, feedback) {
+  ta.select()
+  try {
+    document.execCommand('copy')
+    showCopyFeedback(feedback)
+  } catch(e) {}
+}
+
+function showCopyFeedback(el) {
+  el.classList.add("show")
+  setTimeout(function(){ el.classList.remove("show") }, 2000)
+}
+
+// ===== インポート =====
+function doImport() {
+  var raw = document.getElementById("importText").value.trim()
+  var errEl = document.getElementById("importError")
+  var okEl = document.getElementById("importSuccess")
+  errEl.classList.remove("show")
+  okEl.classList.remove("show")
+
+  if (!raw) {
+    errEl.textContent = "文字列を入力してください。"
+    errEl.classList.add("show")
+    return
+  }
+  if (raw.indexOf(PRESET_PREFIX) !== 0) {
+    errEl.textContent = "無効な文字列です。「CRAFT:」で始まる文字列を貼り付けてください。"
+    errEl.classList.add("show")
+    return
+  }
+
+  var b64 = raw.slice(PRESET_PREFIX.length)
+  var json
+  try {
+    json = decodeURIComponent(escape(atob(b64)))
+  } catch(e) {
+    errEl.textContent = "デコードに失敗しました。文字列が破損している可能性があります。"
+    errEl.classList.add("show")
+    return
+  }
+
+  var data
+  try {
+    data = JSON.parse(json)
+  } catch(e) {
+    errEl.textContent = "データの解析に失敗しました。文字列が正しいか確認してください。"
+    errEl.classList.add("show")
+    return
+  }
+
+  if (!data || !Array.isArray(data.items) || typeof data.recipes !== "object") {
+    errEl.textContent = "データ形式が正しくありません。"
+    errEl.classList.add("show")
+    return
+  }
+
+  var checkedEl = document.querySelector('input[name=importMode]:checked')
+  var mode = checkedEl ? checkedEl.value : "overwrite"
+
+  if (mode === "overwrite") {
+    items = data.items
+    recipes = data.recipes
+  } else {
+    // 追加モード: 名前重複を避けてマージ
+    var existingNames = {}
+    items.forEach(function(i){ existingNames[i.name] = true })
+    data.items.forEach(function(it) {
+      if (!existingNames[it.name]) {
+        items.push(it)
+        existingNames[it.name] = true
+      }
+    })
+    for (var k in data.recipes) {
+      recipes[k] = data.recipes[k]
+    }
+  }
+
+  localStorage.setItem("items", JSON.stringify(items))
+  localStorage.setItem("recipes", JSON.stringify(recipes))
+
+  document.getElementById("importText").value = ""
+  display()
+
+  var itemCount = data.items.length
+  var recipeCount = Object.keys(data.recipes).length
+  okEl.textContent = mode === "overwrite"
+    ? "読み込みました（素材 " + itemCount + " 件・レシピ " + recipeCount + " 件）"
+    : "追加しました（素材 " + itemCount + " 件・レシピ " + recipeCount + " 件を対象）"
+  okEl.classList.add("show")
+  setTimeout(function(){ okEl.classList.remove("show") }, 4000)
+}
+
+// ===== Init =====
+migrateImages(function() {
+  setTheme(currentTheme)
+})
+</script>
+</body>
+</html>
